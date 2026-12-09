@@ -1,0 +1,15 @@
+diff --git a/videollama2/model/__init__.py b/videollama2/model/__init__.py
+--- a/videollama2/model/__init__.py
++++ b/videollama2/model/__init__.py
+@@ -73,8 +73,9 @@ def load_pretrained_model(model_path, model_base, model_name, load_8bit=False, l
+             bnb_4bit_use_double_quant=True,
+             bnb_4bit_quant_type='nf4'
+         )
+-    else:
+-        kwargs['torch_dtype'] = torch.float16
++    elif kwargs.get('torch_dtype') is None:
++        # ABC: keep the dtype passed by the caller (bfloat16 in all our experiments).
++        kwargs['torch_dtype'] = torch.bfloat16
+ 
+     if use_flash_attn:
+         kwargs['attn_implementation'] = 'flash_attention_2'
