@@ -1,6 +1,10 @@
 # When Seeing Overrides Hearing: Mitigating Visual Dominance and Cross-Modal Hallucination in Audio-Visual LLMs
 
-<!-- TODO: venue badge, paper / arXiv link, authors -->
+<p align="center">
+  <a href="https://l2jungyeon.github.io/ABC/"><img src="https://img.shields.io/badge/Project-Page-2563eb?logo=googlechrome&logoColor=white" alt="Project Page"></a>
+  <!-- TODO: link the arXiv badge once the paper is on arXiv -->
+  <img src="https://img.shields.io/badge/arXiv-coming%20soon-lightgrey?logo=arxiv&logoColor=white" alt="arXiv (coming soon)">
+</p>
 
 **ABC (Attention Balancing and Cross-Modal Correction)** is a training-free decoding framework for audio-visual LLMs.
 It reduces cross-modal hallucination, where one modality wrongly drives the answer about the other.
