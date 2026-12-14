@@ -1,10 +1,9 @@
 """ABC: Attention Balancing and Cross-Modal Correction for video-SALMONN 2+.
 
-* IAB: in layers [layer_start, layer_end) the rotated visual keys are shifted
+* IAB: in layers [layer_start, layer_end) the visual keys are shifted
   towards the audio keys,  K_V' = K_V + gamma * (mean(K_A) - mean(K_V))  (Eq. 5-6).
-  It is applied by wrapping the model's RoPE function, so the shift acts on
-  the keys after the rotary embedding. The shift is computed from the
-  audio-visual branch and reused for the video-only branch.
+  The shift is computed from the audio-visual branch and reused for the
+  video-only branch.
 * SCMC: four branches (va, v, a, q) are decoded in lockstep and
       logit = logit_va + sum_M w_M * r_M * (res_M * D_M^+ - sup_M * D_M^-)   (Eq. 11-12)
   with D_M^- = max(logit_va - logit_M, 0) (Eq. 4, 8), D_M^+ = max(logit_M - logit_q, 0) (Eq. 3, 7)
@@ -34,7 +33,7 @@ def locate_span(input_ids, token_id):
 
 
 def install_iab(decoder_layers, target_layers, gamma, video_span_va, audio_span_va, video_span_v):
-    """Wrap the RoPE function so that keys of the target layers are shifted."""
+    """Shift the visual keys of the target layers (Eq. 5-6)."""
     shift_vec_cache = {}
     state = {"apply": False, "is_va": True, "layer": None, "cache": shift_vec_cache}
     target_set = set(target_layers)
