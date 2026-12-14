@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>When Seeing Overrides Hearing: Mitigating Visual Dominance and Cross-Modal Hallucination in Audio-Visual LLMs</title>
+  <meta name="description" content="ABC (Attention Balancing and Cross-Modal Correction) is a training-free decoding framework that mitigates cross-modal hallucination in audio-visual LLMs. AAAI 2027.">
+  <meta name="keywords" content="audio-visual LLM, cross-modal hallucination, visual dominance, contrastive decoding, training-free, MMA-Bench, AVHBench">
+  <meta name="author" content="Jung-Yeon Lee, Jae-Ho Lee, Gyeong-Moon Park">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="When Seeing Overrides Hearing (ABC, AAAI 2027)">
+  <meta property="og:description" content="Mitigating Visual Dominance and Cross-Modal Hallucination in Audio-Visual LLMs">
+  <meta property="og:image" content="static/images/method.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="static/images/favicon.png">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    .figure-img { display: block; width: 100%; margin: 0 auto; }
+    .figure-img.is-80 { max-width: 80%; }
+    .figure-img.is-65 { max-width: 65%; }
+    .figure-caption { font-size: 0.95rem; color: #4a4a4a; margin-top: 1rem; text-align: justify; }
+    .results-table { overflow-x: auto; }
+    .results-table table { margin: 0 auto; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    .results-table th, .results-table td { text-align: center !important; vertical-align: middle !important; white-space: nowrap; }
+    .results-table td.left, .results-table th.left { text-align: left !important; }
+    .results-table thead th { border-bottom-width: 1px !important; }
+    .results-table tr.ours td { background: #eef3fa; font-weight: 700; }
+    .results-table td.ul { text-decoration: underline; text-underline-offset: 3px; }
+    .results-table tr.group-start td { border-top: 2px solid #dbdbdb; }
+    .table-caption { font-size: 0.95rem; color: #4a4a4a; margin-top: 0.75rem; text-align: justify; }
+    .component-box { border-left: 4px solid #2563eb; padding: 0.25rem 0 0.25rem 1rem; margin-bottom: 1.25rem; }
+    .eq { overflow-x: auto; overflow-y: hidden; margin: 0.25rem 0 0.75rem; }
+    .publication-title .title-main, .publication-title .title-sub { display: block; }
+    .publication-title .title-main { margin-bottom: 0.35em; }
+    .publication-title .title-sub { font-size: 0.72em; font-weight: 700; line-height: 1.25; text-wrap: balance; max-width: 30em; margin: 0 auto; }
+    .publication-title .nowrap { white-space: nowrap; }
+    .link-block.is-disabled { cursor: not-allowed; }
+    .link-block.is-disabled .button { background: #b5b5b5 !important; color: #fff !important; box-shadow: none; pointer-events: none; }
+    .lab-footer { padding: 3.5rem 1.5rem 4.5rem; text-align: center; }
+    .lab-footer .lab { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; color: #17171c; }
+    .lab-footer .lab img { width: 44px; height: 44px; transition: transform .2s; }
+    .lab-footer .lab:hover img { transform: translateY(-2px); }
+    .lab-footer .lab-name { font-size: 15px; font-weight: 700; letter-spacing: .12em; }
+    .lab-footer .lab-univ { margin-top: -8px; font-size: 13.5px; color: #6e6e78; }
+    .lab-footer .lab:hover .lab-name { color: #2563eb; }
+    @media (max-width: 768px) { .figure-img.is-80, .figure-img.is-65 { max-width: 100%; } }
+  </style>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+
+  <!-- Title, authors, links -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title"><span class="title-main">When Seeing Overrides Hearing:</span> <span class="title-sub">Mitigating Visual Dominance and <span class="nowrap">Cross-Modal</span> Hallucination in <span class="nowrap">Audio-Visual</span> LLMs</span></h1>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://vgi.korea.ac.kr/html/members/profile.html?id=jylee" target="_blank">Jung-Yeon Lee</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://vgi.korea.ac.kr/html/members/profile.html?id=jhlee" target="_blank">Jae-Ho Lee</a><sup>2</sup>,</span>
+              <span class="author-block"><a href="https://vgi.korea.ac.kr/html/members.html" target="_blank">Gyeong-Moon Park</a><sup>2,&dagger;</sup></span>
+            </div>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><sup>1</sup>Inha University</span>&nbsp;&nbsp;
+              <span class="author-block"><sup>2</sup>Korea University</span>
+              <br>
+              <span class="author-block"><b>AAAI 2027</b></span>
+              <span class="eql-cntrb"><small><br><sup>&dagger;</sup>Corresponding author</small></span>
+            </div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <!-- TODO: paper link -->
+                <span class="link-block is-disabled" title="Coming soon">
+                  <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" tabindex="-1">
+                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                    <span>Paper</span>
+                  </a>
+                </span>
+                <!-- TODO: arXiv link -->
+                <span class="link-block is-disabled" title="Coming soon">
+                  <a class="external-link button is-normal is-rounded is-dark" aria-disabled="true" tabindex="-1">
+                    <span class="icon"><i class="ai ai-arxiv"></i></span>
+                    <span>arXiv</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/KU-VGI/ABC" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main figure: method -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <img class="figure-img" src="static/images/method.png" alt="Overview of ABC: Inter-Modality Attention Balancing shifts visual keys, and Selective Cross-Modal Correction combines restoration and suppression terms from the audio-visual, modality-specific, and text-only branches.">
+        <p class="figure-caption">
+          <b>Overview of ABC.</b> Given visual, audio, and textual inputs, Inter-Modality Attention Balancing (IAB) shifts visual
+          key representations to reduce visual-audio attention imbalance. Selective Cross-Modal Correction (SCMC) then combines
+          restoration and suppression terms computed from the audio-visual, modality-specific, and text-only branches. Each
+          modality correction is weighted by instruction-conditioned relevance <i>w<sub>M</sub></i> and branch confidence
+          <i>r<sub>M</sub></i>. In the illustrated example, ABC suppresses visually induced interference and correctly predicts
+          the audio event &ldquo;Clapping.&rdquo;
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Audio-Visual Large Language Models (AV-LLMs) have achieved strong performance across diverse audio-visual
+              understanding tasks, yet remain prone to cross-modal hallucinations, where one modality improperly influences
+              predictions about another and leads to incorrect outputs. Recent methods based on contrastive decoding mitigate
+              such hallucinations by comparing predictions from multiple modality-specific branches. However, our empirical
+              analysis shows that two limitations remain insufficiently addressed: modality attention imbalance and
+              decoding-stage interference from the modality irrelevant to the user instruction. To address these limitations,
+              we propose <b>ABC</b> (<b>A</b>ttention <b>B</b>alancing and <b>C</b>ross-Modal Correction), a training-free
+              decoding framework for AV-LLMs. ABC consists of two components. Inter-Modality Attention Balancing (IAB) reduces
+              visual-audio attention imbalance by intervening in visual key representations, while Selective Cross-Modal
+              Correction (SCMC) uses instruction-conditioned modality relevance and branch confidence to restore
+              target-modality evidence and suppress non-target-modality interference during decoding. Extensive experiments on
+              MMA-Bench and AVHBench with VideoLLaMA2-AV and video-SALMONN2+ demonstrate that ABC consistently outperforms
+              state-of-the-art methods. Averaged across the evaluated settings, ABC improves the base models by 10.69 pp on
+              MMA-Bench and by 3.37 pp in QA accuracy and 0.39 in GAVIE-A on AVHBench.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Motivation -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Motivation</h2>
+      <div class="content has-text-justified">
+        <p>AV-LLMs often let what they <i>see</i> override what they <i>hear</i>. Asked to describe a video, a base model
+          invents a sound from visual cues (&ldquo;the red leather seat creaks&rdquo;), and an existing contrastive decoding
+          method removes the visual error but keeps this cross-modal one.</p>
+      </div>
+      <img class="figure-img is-80" src="static/images/teaser.png" alt="Captions from the base model, an existing method, and ABC for a video of a dachshund in a car with dog whining and a man speaking.">
+      <p class="figure-caption">
+        <b>Figure 1.</b> Examples of uni-modal and cross-modal hallucinations in VideoLLaMA2-AV. The base model hallucinates a
+        visual attribute and infers an unsupported sound event from visual cues. The existing method removes the visual
+        hallucination but retains the cross-modal one, whereas ABC mitigates both hallucination types and generates a
+        description consistent with the audio-visual input.
+      </p>
+      <br>
+      <div class="content has-text-justified">
+        <p>On misaligned MMA-Bench samples, the model gives more video-related answers than audio-related ones even when the
+          question asks about audio. Its attention to video tokens exceeds its attention to audio tokens, and the gap widens in
+          deeper layers.</p>
+      </div>
+      <img class="figure-img is-65" src="static/images/motivation.png" alt="(a) Answer distribution: video-related answers dominate for both visual and audio prompts. (b) Video-to-audio attention ratio per layer rises above 1 in deeper layers.">
+      <p class="figure-caption">
+        <b>Figure 2.</b> Visual attention imbalance and answer bias in AV-LLMs on misaligned MMA-Bench samples. (a) The model
+        produces more video- than audio-related answers, regardless of the target modality. (b) Visual attention consistently
+        exceeds audio attention, with the gap widening in deeper layers.
+      </p>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Method</h2>
+      <div class="content">
+        <div class="component-box">
+          <p><b>Inter-Modality Attention Balancing (IAB).</b> At layer \(l\), IAB derives an inter-modality shift from the
+            difference between the token-averaged audio and visual keys, where \(\bar{\mathbf{K}}^{(l)}_{A}\) and
+            \(\bar{\mathbf{K}}^{(l)}_{V}\) are the audio and visual keys averaged over their modality tokens and \(d\) is the
+            key dimension. The shift is applied uniformly to all visual keys, with \(\gamma\) controlling the intervention
+            strength. This changes attention to the visual modality without changing the relative ordering among visual
+            tokens.</p>
+          <div class="eq">\[ \Delta\mathbf{K}^{(l)} = \bar{\mathbf{K}}^{(l)}_{A} - \bar{\mathbf{K}}^{(l)}_{V} \in \mathbb{R}^{1\times d}, \qquad (5) \]</div>
+          <div class="eq">\[ \mathbf{K}^{(l)\prime}_{V} = \mathbf{K}^{(l)}_{V} + \gamma\,\Delta\mathbf{K}^{(l)}, \qquad (6) \]</div>
+        </div>
+        <div class="component-box">
+          <p><b>Selective Cross-Modal Correction (SCMC).</b> SCMC separately restores target-modality evidence
+            (\(\Delta^{+}_{M}\)) and suppresses non-target-modality influence (\(\Delta^{-}_{M}\)). Each correction is weighted
+            by \(c_M = w_M r_M\), which combines instruction-conditioned modality relevance \(w_M\) and branch confidence
+            \(r_M\), and is applied to the IAB-adjusted audio-visual logits:</p>
+          <div class="eq">\[ \begin{aligned} \mathrm{logit}_{\mathrm{SCMC}}(y_t) = {}& \mathrm{logit}_{vaq}(y_t) \\
+            &+ \underbrace{c_a\left(\alpha_{\mathrm{res}}\Delta^{+}_{a}(y_t) - \alpha_{\mathrm{sup}}\Delta^{-}_{a}(y_t)\right)}_{\text{Audio Correction}} \\
+            &+ \underbrace{c_v\left(\beta_{\mathrm{res}}\Delta^{+}_{v}(y_t) - \beta_{\mathrm{sup}}\Delta^{-}_{v}(y_t)\right)}_{\text{Visual Correction}}. \end{aligned} \qquad (12) \]</div>
+          <p>Here, \(\alpha_{\mathrm{res}}\) and \(\alpha_{\mathrm{sup}}\) control the restoration and suppression strengths
+            of the audio correction, while \(\beta_{\mathrm{res}}\) and \(\beta_{\mathrm{sup}}\) play the corresponding roles
+            for the visual correction.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Results</h2>
+
+      <div class="results-table">
+        <table class="table is-hoverable">
+          <thead>
+            <tr>
+              <th rowspan="3" class="left">Backbone</th>
+              <th rowspan="3" class="left">Method</th>
+              <th colspan="4">MMA-Bench</th>
+              <th colspan="3">AVHBench</th>
+            </tr>
+            <tr>
+              <th colspan="2">Visual Prompt</th>
+              <th colspan="2">Audio Prompt</th>
+              <th rowspan="2">V&rarr;A</th>
+              <th rowspan="2">A&rarr;V</th>
+              <th rowspan="2">A-V Cap.</th>
+            </tr>
+            <tr>
+              <th>Align</th><th>Misalign</th>
+              <th>Align</th><th>Misalign</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td rowspan="4" class="left"><b>VideoLLaMA2-AV</b></td><td class="left">Base</td><td>67.63</td><td>45.86</td><td>40.75</td><td>22.15</td><td>79.00</td><td>79.23</td><td>4.05</td></tr>
+            <tr><td class="left">AVCD</td><td>69.36</td><td>44.97</td><td>41.76</td><td>21.03</td><td>78.30</td><td class="ul">80.19</td><td>3.84</td></tr>
+            <tr><td class="left">MAD</td><td class="ul">72.83</td><td class="ul">61.97</td><td class="ul">47.25</td><td class="ul">29.08</td><td class="ul">80.26</td><td>79.23</td><td class="ul">4.26</td></tr>
+            <tr class="ours"><td class="left">ABC (Ours)</td><td>81.94</td><td>63.58</td><td>47.83</td><td>35.76</td><td>82.14</td><td>80.19</td><td>4.43</td></tr>
+            <tr class="group-start"><td rowspan="4" class="left"><b>video-SALMONN2+</b></td><td class="left">Base</td><td>69.08</td><td>59.38</td><td>53.47</td><td>15.67</td><td>68.25</td><td class="ul">75.70</td><td class="ul">5.09</td></tr>
+            <tr><td class="left">AVCD</td><td>69.08</td><td>61.15</td><td class="ul">53.58</td><td>15.89</td><td>68.08</td><td>71.13</td><td>4.89</td></tr>
+            <tr><td class="left">MAD</td><td class="ul">81.83</td><td class="ul">72.84</td><td>52.60</td><td class="ul">18.76</td><td class="ul">74.98</td><td>75.53</td><td>5.00</td></tr>
+            <tr class="ours"><td class="left">ABC (Ours)</td><td>82.51</td><td>74.61</td><td>54.05</td><td>19.21</td><td>75.07</td><td>78.26</td><td>5.48</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption"><b>Table 1.</b> Comparison with state-of-the-art hallucination mitigation methods across
+        different AV-LLM backbones on MMA-Bench and AVHBench. The best results are in bold and the second-best are underlined.
+        A-V Cap. is scored with GAVIE-A.</p>
+
+      <br><br>
+      <h3 class="title is-4 has-text-centered">Ablation</h3>
+      <div class="results-table">
+        <table class="table is-hoverable">
+          <thead>
+            <tr>
+              <th rowspan="2" class="left">Method</th>
+              <th colspan="2">Component</th>
+              <th colspan="2">Visual Prompt</th>
+              <th colspan="2">Audio Prompt</th>
+            </tr>
+            <tr>
+              <th>IAB</th><th>SCMC</th>
+              <th>Align</th><th>Misalign</th>
+              <th>Align</th><th>Misalign</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="left">Base</td><td></td><td></td><td>67.63</td><td>45.86</td><td>40.75</td><td>22.15</td></tr>
+            <tr><td class="left">w/ IAB</td><td>&#10003;</td><td></td><td>74.86</td><td>51.23</td><td>45.52</td><td>29.53</td></tr>
+            <tr><td class="left">w/ SCMC</td><td></td><td>&#10003;</td><td>71.24</td><td>56.29</td><td>43.35</td><td>31.57</td></tr>
+            <tr class="ours"><td class="left">ABC (Ours)</td><td>&#10003;</td><td>&#10003;</td><td>81.94</td><td>63.58</td><td>47.83</td><td>35.76</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption"><b>Table 2.</b> Ablation study on MMA-Bench evaluating the individual and combined
+        contributions of IAB and SCMC with VideoLLaMA2-AV. The best results are in bold.</p>
+    </div>
+  </section>
+
+  <!-- Qualitative results -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Qualitative Results</h2>
+      <div class="columns is-centered">
+        <div class="column">
+          <img class="figure-img" src="static/images/qual_a.png" alt="Free-form audio-visual captioning of a man swimming while blowing a whistle: baselines say eating or speaking, ABC says whistling and swimming.">
+          <p class="has-text-centered" style="margin-top:0.5rem;">(a) Free-form audio-visual captioning</p>
+        </div>
+        <div class="column">
+          <img class="figure-img" src="static/images/qual_b.png" alt="Cross-modal yes/no questions: baselines answer Yes to a silent guitar and an unseen man; ABC answers No to both.">
+          <p class="has-text-centered" style="margin-top:0.5rem;">(b) Cross-modal question answering</p>
+        </div>
+      </div>
+      <p class="figure-caption">
+        <b>Figure 3.</b> Qualitative comparison on AVHBench using VideoLLaMA2-AV. (a) Free-form audio-visual captioning and (b)
+        cross-modal QA under visual-to-audio and audio-to-visual interference. ABC avoids unsupported details and resolves
+        conflicting cross-modal cues. Hallucinated and correct outputs are highlighted in red and green, respectively.
+      </p>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <h2 class="title">BibTeX</h2>
+      <pre><code>Coming soon.</code></pre>
+    </div>
+  </section>
+
+  <footer class="lab-footer">
+    <a class="lab" href="https://vgi.korea.ac.kr/" target="_blank" rel="noopener">
+      <img src="static/images/vgi_logo.png" alt="VGI LAB logo" width="44" height="44">
+      <span class="lab-name">VGI LAB</span>
+      <span class="lab-univ">Korea University</span>
+    </a>
+  </footer>
+
+</body>
+</html>
