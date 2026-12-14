@@ -129,7 +129,7 @@ def abc_decode(model, tokenizer, branches, device,
         # both prompts, so the spans of the va branch also hold for this pass.
         state["apply"] = iab_in_weight_pass
         state["is_va"] = True
-        w_a, w_v, _ = modality_weights(model, branches["head"], tokenizer, device)
+        w_a, w_v = modality_weights(model, branches["head"], tokenizer, device)
         state["cache"].clear()   # recompute the shift from the va branch below
 
         # prefill: IAB on the audio-visual and video-only branches

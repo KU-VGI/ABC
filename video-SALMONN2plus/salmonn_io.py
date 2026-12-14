@@ -149,26 +149,23 @@ def step_all_branches(model, states, next_token, device, order):
 
 
 def modality_weights(model, head_inputs, tokenizer, device):
-    """Modality relevance from the modality query prompt.
+    """Modality relevance w_M from the modality query prompt (Sec. 3.2, following MAD).
 
-    Softmax over the next-token logits of "audio", "video" and "both";
-    w_a and w_v are the first two probabilities.
+    Softmax over the next-token logits of "audio" and "video", so w_a + w_v = 1.
     """
     inputs = prepare_inputs(head_inputs, device)
     with torch.inference_mode():
         out = model(**inputs, use_cache=False)
     audio_idx = tokenizer.encode("audio")[0]
     video_idx = tokenizer.encode("video")[0]
-    both_idx = tokenizer.encode("both")[0]
     logits = torch.tensor([
         out.logits[0, -1, audio_idx].item(),
         out.logits[0, -1, video_idx].item(),
-        out.logits[0, -1, both_idx].item(),
     ])
-    w_a, w_v, w_both = torch.softmax(logits, dim=0).tolist()
+    w_a, w_v = torch.softmax(logits, dim=0).tolist()
     del out
     torch.cuda.empty_cache()
-    return w_a, w_v, w_both
+    return w_a, w_v
 
 
 # ---------------------------------------------------------------------------
