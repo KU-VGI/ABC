@@ -50,6 +50,7 @@ AVH_DIR=/path/to/AVHBench bash VideoLLaMA2/run_avhbench.sh
 ```
 
 For video-SALMONN 2+, replace `VideoLLaMA2` with `video-SALMONN2plus`.
+The model answers are saved as JSONL files in `results/`.
 
 ## Citation
 
