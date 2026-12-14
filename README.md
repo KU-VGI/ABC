@@ -55,11 +55,6 @@ For video-SALMONN 2+, replace `VideoLLaMA2` with `video-SALMONN2plus`.
 
 Coming soon.
 
-## Acknowledgement
-
-This code builds on [VideoLLaMA2](https://github.com/DAMO-NLP-SG/VideoLLaMA2), [video-SALMONN 2](https://github.com/bytedance/video-SALMONN-2) and [MAD](https://github.com/top-yun/MAD).
-We thank the authors of [MMA-Bench](https://github.com/cskyl/MMA-Bench) and [AVHBench](https://github.com/kaist-ami/AVHBench).
-
 ## License
 
 Apache License 2.0
