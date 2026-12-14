@@ -4,18 +4,20 @@ Training-free decoding with two components:
 
 * IAB (Inter-Modality Attention Balancing)
     In layers [layer_start, layer_end) the visual keys are shifted towards the
-    audio keys:  K_V' = K_V + gamma * (mean(K_A) - mean(K_V)).
+    audio keys:  K_V' = K_V + gamma * (mean(K_A) - mean(K_V))   (Eq. 5-6).
     The shift vector is computed once from the audio-visual branch and reused
     for the video-only branch.
 
 * SCMC (Selective Cross-Modal Correction)
     Four branches are decoded in lockstep: audio-visual (va), video-only (v),
     audio-only (a) and text-only (q). For each modality M in {a, v}:
-        suppress  D_M^- = max(logit_va - logit_M, 0)   (non-target influence)
-        restore   D_M^+ = max(logit_M  - logit_q, 0)   (target evidence)
-        gate      r_M   = sigmoid(k * (margin(logit_M) - tau))
+        suppress  D_M^- = max(logit_va - logit_M, 0)   (non-target influence, Eq. 4, 8)
+        restore   D_M^+ = max(logit_M  - logit_q, 0)   (target evidence, Eq. 3, 7)
+        gate      r_M   = sigmoid(k * (margin(logit_M) - tau))   (Eq. 9-10)
         weight    w_M   = modality relevance from the modality query prompt
-        logit     = logit_va + sum_M w_M * r_M * (res_M * D_M^+ - sup_M * D_M^-)
+        logit     = logit_va + sum_M w_M * r_M * (res_M * D_M^+ - sup_M * D_M^-)   (Eq. 11-12)
+
+Equation numbers refer to the paper.
 
 Requires the official VideoLLaMA2 (audio_visual branch) on the Python path;
 see setup.sh.
@@ -57,6 +59,7 @@ def _past_to(past_key_values, device):
 
 
 def _confidence_margin(logits, k=2):
+    """Prediction margin z_M = l_M^[1] - l_M^[2] of a branch (Eq. 9)."""
     top2 = torch.topk(logits, k).values
     return (top2[0] - top2[1]).item()
 
@@ -150,7 +153,7 @@ def abc_decode(
         device = input_ids_va.device
 
         # --------------------------------------------------------------
-        # 2. IAB hook on k_proj:  K_V' = K_V + gamma * (mean(K_A) - mean(K_V))
+        # 2. IAB hook on k_proj:  K_V' = K_V + gamma * (mean(K_A) - mean(K_V))  (Eq. 5-6)
         # --------------------------------------------------------------
         target_layers = list(range(layer_start, layer_end))
 
@@ -191,10 +194,11 @@ def abc_decode(
                                      real_start_idx + NUM_VIDEO_TOKENS + NUM_AUDIO_TOKENS)
                         k_v = modified[b, v_sl, :]
                         k_a = modified[b, a_sl, :]
+                        # gamma * dK, with dK = mean(K_A) - mean(K_V)  (Eq. 5)
                         shift_vec_cache[layer_idx] = gamma * (
                             k_a.mean(dim=0, keepdim=True) - k_v.mean(dim=0, keepdim=True)
                         )
-                    modified[b, v_sl, :] += shift_vec_cache[layer_idx]
+                    modified[b, v_sl, :] += shift_vec_cache[layer_idx]   # K_V' = K_V + gamma * dK  (Eq. 6)
 
                 return (modified,) + output[1:] if isinstance(output, tuple) else modified
             return hook
@@ -225,7 +229,7 @@ def abc_decode(
                     out_head.logits[0, -1, audio_idx].item(),
                     out_head.logits[0, -1, video_idx].item(),
                 ])
-                w_a, w_v = torch.softmax(av_logits, dim=0).tolist()
+                w_a, w_v = torch.softmax(av_logits, dim=0).tolist()   # relevance w_M (Sec. 3.2, following MAD)
                 del out_head
                 shift_vec_cache.clear()   # recompute the shift from the va branch below
                 if use_cuda:
@@ -276,23 +280,24 @@ def abc_decode(
             logit_a = step_logits[2].squeeze(0)
             logit_q = step_logits[3].squeeze(0)
 
-            # confidence gate r_M = sigmoid(k * (margin - tau))
+            # confidence gate r_M = sigmoid(k * (z_M - tau))  (Eq. 10)
             r_v = torch.sigmoid(torch.tensor((_confidence_margin(logit_v) - tau_v) * k_gate_v)).item()
             r_a = torch.sigmoid(torch.tensor((_confidence_margin(logit_a) - tau_a) * k_gate_a)).item()
 
-            # c_M = w_M * r_M
+            # c_M = w_M * r_M  (Eq. 11)
             c_a = w_a * r_a
             c_v = w_v * r_v
 
-            suppress_a = torch.clamp(logit_va - logit_a, min=0)   # D_a^-
-            restore_a = torch.clamp(logit_a - logit_q, min=0)     # D_a^+
-            suppress_v = torch.clamp(logit_va - logit_v, min=0)   # D_v^-
-            restore_v = torch.clamp(logit_v - logit_q, min=0)     # D_v^+
+            suppress_a = torch.clamp(logit_va - logit_a, min=0)   # D_a^-  (Eq. 4, 8)
+            restore_a = torch.clamp(logit_a - logit_q, min=0)     # D_a^+  (Eq. 3, 7)
+            suppress_v = torch.clamp(logit_va - logit_v, min=0)   # D_v^-  (Eq. 4, 8)
+            restore_v = torch.clamp(logit_v - logit_q, min=0)     # D_v^+  (Eq. 3, 7)
 
+            # audio correction + visual correction  (Eq. 12)
             correction_full = (c_a * (alpha_res_a * restore_a - alpha_sup_a * suppress_a)
                                + c_v * (beta_res_v * restore_v - beta_sup_v * suppress_v))
 
-            final_logit = logit_va + correction_full
+            final_logit = logit_va + correction_full   # logit_SCMC  (Eq. 12)
 
             if debug:
                 print(f"[step {step}] r_a={r_a:.3f} r_v={r_v:.3f} | w_a={w_a:.3f} w_v={w_v:.3f} | c_a={c_a:.3f} c_v={c_v:.3f}")
