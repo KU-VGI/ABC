@@ -53,14 +53,7 @@ For video-SALMONN 2+, replace `VideoLLaMA2` with `video-SALMONN2plus`.
 
 ## Citation
 
-```bibtex
-@inproceedings{TODO,
-  title     = {When Seeing Overrides Hearing: Mitigating Visual Dominance and Cross-Modal Hallucination in Audio-Visual LLMs},
-  author    = {TODO},
-  booktitle = {TODO},
-  year      = {TODO}
-}
-```
+Coming soon.
 
 ## Acknowledgement
 
