@@ -28,6 +28,7 @@ TASKS = {
     'qa': ['Audio-driven Video Hallucination', 'Video-driven Audio Hallucination'],
     'caption': ['AV Captioning'],
 }
+MAX_NEW_TOKENS = {'qa': 5, 'caption': 256}   # paper, Suppl. B.3
 
 
 class AVHBenchDataset(Dataset):
@@ -79,7 +80,8 @@ def main(args):
                     branches = build_branches(test_data, va_video=vp, v_video=vp, a_source=vp,
                                               question=question, add_prompt=MODALITY_QUERY_PROMPT)
                     pred, weights = abc_decode(model, tokenizer, branches, device,
-                                               max_new_tokens=args.max_new_tokens, return_weights=True,
+                                               max_new_tokens=args.max_new_tokens or MAX_NEW_TOKENS[args.task],
+                                               return_weights=True,
                                                **abc_kwargs(args))
                 except Exception as e:
                     pred, weights = f"ERROR: {e}", {'w_a': None, 'w_v': None}
@@ -114,7 +116,7 @@ if __name__ == "__main__":
     parser.add_argument('--task', choices=list(TASKS), default='qa')
     parser.add_argument('--data-dir', required=True, help='AVHBench folder with QA.json and videos/')
     parser.add_argument('--output', default='results/salmonn_avhbench_abc.jsonl')
-    parser.add_argument('--max-new-tokens', type=int, default=256)
+    parser.add_argument('--max-new-tokens', type=int, default=0, help='0 = 5 for qa, 256 for caption')
     parser.add_argument('--num-workers', type=int, default=2)
     parser.add_argument('--limit', type=int, default=0, help='evaluate only the first N samples (0 = all)')
     add_abc_args(parser)

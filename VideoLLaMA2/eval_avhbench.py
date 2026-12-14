@@ -31,7 +31,7 @@ TASKS = {
     'qa': ['Audio-driven Video Hallucination', 'Video-driven Audio Hallucination'],
     'caption': ['AV Captioning'],
 }
-MAX_NEW_TOKENS = {'qa': 1, 'caption': 256}
+MAX_NEW_TOKENS = {'qa': 5, 'caption': 256}   # paper, Suppl. B.3
 
 
 def extract_audio(src_path):
@@ -152,7 +152,7 @@ if __name__ == "__main__":
     parser.add_argument('--task', choices=list(TASKS), default='qa')
     parser.add_argument('--data-dir', required=True, help='AVHBench folder with QA.json and videos/')
     parser.add_argument('--output', default='results/avhbench_abc.jsonl')
-    parser.add_argument('--max-new-tokens', type=int, default=0, help='0 = 1 for qa, 256 for caption')
+    parser.add_argument('--max-new-tokens', type=int, default=0, help='0 = 5 for qa, 256 for caption')
     parser.add_argument('--num-workers', type=int, default=2)
     parser.add_argument('--limit', type=int, default=0, help='evaluate only the first N samples (0 = all)')
     add_abc_args(parser)
