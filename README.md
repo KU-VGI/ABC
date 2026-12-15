@@ -54,7 +54,17 @@ The model answers are saved as JSONL files in `results/`.
 
 ## Citation
 
-Coming soon.
+```bibtex
+@misc{lee2026seeingoverrideshearingmitigating,
+      title={When Seeing Overrides Hearing: Mitigating Visual Dominance and Cross-Modal Hallucination in Audio-Visual LLMs},
+      author={Jung-Yeon Lee and Jae-Ho Lee and Gyeong-Moon Park},
+      year={2026},
+      eprint={2612.21914},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.21914},
+}
+```
 
 ## License
 
