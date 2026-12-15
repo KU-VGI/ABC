@@ -2,8 +2,8 @@
 
 <p align="center">
   <a href="https://ku-vgi.github.io/ABC/"><img src="https://img.shields.io/badge/Project-Page-2563eb?logo=googlechrome&logoColor=white" alt="Project Page"></a>
-  <!-- TODO: link the arXiv badge once the paper is on arXiv -->
-  <img src="https://img.shields.io/badge/arXiv-coming%20soon-lightgrey?logo=arxiv&logoColor=white" alt="arXiv (coming soon)">
+  <a href="https://arxiv.org/abs/2612.21914"><img src="https://img.shields.io/badge/arXiv-2612.21914-b31b1b?logo=arxiv&logoColor=white" alt="arXiv"></a>
+  <a href="https://arxiv.org/pdf/2612.21914"><img src="https://img.shields.io/badge/Paper-PDF-red?logo=adobeacrobatreader&logoColor=white" alt="Paper (PDF)"></a>
 </p>
 
 **ABC (Attention Balancing and Cross-Modal Correction)** is a training-free decoding framework for audio-visual LLMs.
